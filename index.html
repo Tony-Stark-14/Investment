@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mutual Fund Investment Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .input-section {
+            padding: 30px;
+            background: #f8f9ff;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        .input-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .input-group label {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .input-group input {
+            padding: 12px 20px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            width: 200px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 10px rgba(79, 172, 254, 0.3);
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .results {
+            padding: 30px;
+        }
+        
+        .category {
+            margin-bottom: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .category-header {
+            padding: 20px;
+            color: white;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .large-cap { background: linear-gradient(135deg, #ff6b6b, #ee5a24); }
+        .flexi-cap { background: linear-gradient(135deg, #4ecdc4, #44a08d); }
+        .mid-cap { background: linear-gradient(135deg, #feca57, #ff9ff3); }
+        .liquid-funds { background: linear-gradient(135deg, #48cae4, #0077b6); }
+        
+        .fund-list {
+            background: white;
+        }
+        
+        .fund-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.3s ease;
+        }
+        
+        .fund-item:hover {
+            background: #f8f9ff;
+        }
+        
+        .fund-item:last-child {
+            border-bottom: none;
+        }
+        
+        .fund-name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .fund-amount {
+            font-weight: 600;
+            font-size: 1.1em;
+            color: #4facfe;
+        }
+        
+        .total-amount {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .input-group input {
+                width: 100%;
+            }
+            
+            .category-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .fund-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Mutual Fund Investment Calculator</h1>
+            <p>Calculate your portfolio allocation based on predefined percentages</p>
+        </div>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="totalAmount">Total Investment Amount (₹):</label>
+                <input type="number" id="totalAmount" placeholder="Enter amount" min="0">
+                <button class="calculate-btn" onclick="calculateInvestment()">Calculate</button>
+            </div>
+        </div>
+        
+        <div class="results" id="results" style="display: none;">
+            <!-- Large Cap -->
+            <div class="category">
+                <div class="category-header large-cap">
+                    <span>LARGE CAP</span>
+                    <span id="largeCapTotal">₹0</span>
+                </div>
+                <div class="fund-list">
+                    <div class="fund-item">
+                        <span class="fund-name">ICICI Prudential Bluechip Fund</span>
+                        <span class="fund-amount" id="icici-bluechip">₹0</span>
+                    </div>
+                    <div class="fund-item">
+                        <span class="fund-name">Nippon India Large Cap</span>
+                        <span class="fund-amount" id="nippon-large">₹0</span>
+                    </div>
+                    <div class="fund-item">
+                        <span class="fund-name">SBI Bluechip Fund</span>
+                        <span class="fund-amount" id="sbi-bluechip">₹0</span>
+                    </div>
+                    <div class="fund-item">
+                        <span class="fund-name">HDFC Large Cap Fund</span>
+                        <span class="fund-amount" id="hdfc-large">₹0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Flexi Cap -->
+            <div class="category">
+                <div class="category-header flexi-cap">
+                    <span>FLEXI CAP</span>
+                    <span id="flexiCapTotal">₹0</span>
+                </div>
+                <div class="fund-list">
+                    <div class="fund-item">
+                        <span class="fund-name">HDFC Flexi Cap Fund</span>
+                        <span class="fund-amount" id="hdfc-flexi">₹0</span>
+                    </div>
+                    <div class="fund-item">
+                        <span class="fund-name">Parag Parikh Flexi Cap Fund</span>
+                        <span class="fund-amount" id="parag-flexi">₹0</span>
+                    </div>
+                    <div class="fund-item">
+                        <span class="fund-name">Franklin India Flexi Cap Fund</span>
+                        <span class="fund-amount" id="franklin-flexi">₹0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mid Cap -->
+            <div class="category">
+                <div class="category-header mid-cap">
+                    <span>MID CAP</span>
+                    <span id="midCapTotal">₹0</span>
+                </div>
+                <div class="fund-list">
+                    <div class="fund-item">
+                        <span class="fund-name">Motilal Oswal Midcap Fund</span>
+                        <span class="fund-amount" id="motilal-mid">₹0</span>
+                    </div>
+                    <div class="fund-item">
+                        <span class="fund-name">HDFC Mid-Cap Opportunities Fund</span>
+                        <span class="fund-amount" id="hdfc-mid">₹0</span>
+                    </div>
+                    <div class="fund-item">
+                        <span class="fund-name">Invesco India Mid Cap Fund</span>
+                        <span class="fund-amount" id="invesco-mid">₹0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Liquid Funds -->
+            <div class="category">
+                <div class="category-header liquid-funds">
+                    <span>LIQUID FUNDS</span>
+                    <span id="liquidTotal">₹0</span>
+                </div>
+                <div class="fund-list">
+                    <div class="fund-item">
+                        <span class="fund-name">Axis Gold Direct Plan Growth</span>
+                        <span class="fund-amount" id="axis-gold">₹0</span>
+                    </div>
+                    <div class="fund-item">
+                        <span class="fund-name">HDFC Gold ETF Fund Direct Plan</span>
+                        <span class="fund-amount" id="hdfc-gold">₹0</span>
+                    </div>
+                    <div class="fund-item">
+                        <span class="fund-name">SBI Liquid Fund Direct Plan</span>
+                        <span class="fund-amount" id="sbi-liquid">₹0</span>
+                    </div>
+                    <div class="fund-item">
+                        <span class="fund-name">SBI-ETF NIFTY 50</span>
+                        <span class="fund-amount" id="sbi-nifty">₹0</span>
+                    </div>
+                    <div class="fund-item">
+                        <span class="fund-name">Aditya Birla Sun Life Liquid Fund Direct</span>
+                        <span class="fund-amount" id="aditya-liquid">₹0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="total-amount">
+                Total Investment: <span id="totalInvestment">₹0</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function calculateInvestment() {
+            const totalAmount = parseFloat(document.getElementById('totalAmount').value);
+            
+            if (!totalAmount || totalAmount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            
+            // Category allocations
+            const largeCap = totalAmount * 0.2857; // 20000/70000
+            const flexiCap = totalAmount * 0.25;   // 17500/70000
+            const midCap = totalAmount * 0.1071;   // 7500/70000
+            const liquidFunds = totalAmount * 0.3571; // 25000/70000
+            
+            // Large Cap allocations
+            document.getElementById('icici-bluechip').textContent = formatCurrency(largeCap * 0.30);
+            document.getElementById('nippon-large').textContent = formatCurrency(largeCap * 0.30);
+            document.getElementById('sbi-bluechip').textContent = formatCurrency(largeCap * 0.20);
+            document.getElementById('hdfc-large').textContent = formatCurrency(largeCap * 0.20);
+            document.getElementById('largeCapTotal').textContent = formatCurrency(largeCap);
+            
+            // Flexi Cap allocations
+            document.getElementById('hdfc-flexi').textContent = formatCurrency(flexiCap * 0.36);
+            document.getElementById('parag-flexi').textContent = formatCurrency(flexiCap * 0.33);
+            document.getElementById('franklin-flexi').textContent = formatCurrency(flexiCap * 0.31);
+            document.getElementById('flexiCapTotal').textContent = formatCurrency(flexiCap);
+            
+            // Mid Cap allocations
+            document.getElementById('motilal-mid').textContent = formatCurrency(midCap * 0.3333);
+            document.getElementById('hdfc-mid').textContent = formatCurrency(midCap * 0.3333);
+            document.getElementById('invesco-mid').textContent = formatCurrency(midCap * 0.3333);
+            document.getElementById('midCapTotal').textContent = formatCurrency(midCap);
+            
+            // Liquid Funds allocations
+            document.getElementById('axis-gold').textContent = formatCurrency(liquidFunds * 0.20);
+            document.getElementById('hdfc-gold').textContent = formatCurrency(liquidFunds * 0.20);
+            document.getElementById('sbi-liquid').textContent = formatCurrency(liquidFunds * 0.20);
+            document.getElementById('sbi-nifty').textContent = formatCurrency(liquidFunds * 0.20);
+            document.getElementById('aditya-liquid').textContent = formatCurrency(liquidFunds * 0.20);
+            document.getElementById('liquidTotal').textContent = formatCurrency(liquidFunds);
+            
+            // Total
+            document.getElementById('totalInvestment').textContent = formatCurrency(totalAmount);
+            
+            // Show results
+            document.getElementById('results').style.display = 'block';
+        }
+        
+        // Allow Enter key to trigger calculation
+        document.getElementById('totalAmount').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateInvestment();
+            }
+        });
+    </script>
+</body>
+</html>
